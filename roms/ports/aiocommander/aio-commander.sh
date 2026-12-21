@@ -95,6 +95,7 @@ menu_attacks() {
 
 menu_captures() { "$HERE/captures.sh"; }
 menu_settings() { "$HERE/settings.sh"; }
+menu_install()  { "$HERE/install-deps.sh"; }
 
 menu_device() {
     while true; do
@@ -131,7 +132,7 @@ menu_device() {
 while true; do
     CH=$(dialog --output-fd 1 --clear --backtitle "AIO Commander" \
         --title "AIO Commander — complete menu" --cancel-label "Exit" \
-        --menu "Board on $PORT   ·   authorised use only" 20 60 11 \
+        --menu "Board on $PORT   ·   authorised use only" 20 60 12 \
         1 "Recon              (scan APs / stations)" \
         2 "Sniffers           (beacon / probe / deauth / PMKID)" \
         3 "Attacks            (deauth / beacon / portal)" \
@@ -141,6 +142,7 @@ while true; do
         7 "2.4 GHz (NRF24)    — needs custom firmware" \
         8 "Device             (status / raw terminal / reboot)" \
         9 "NZEUS Deck apps    →" \
+        I "Install all packages / tools  (over Wi-Fi)" \
         S "Settings / About" \
         Q "Exit to EmulationStation" \
         2> "$CURR_TTY")
@@ -156,6 +158,7 @@ while true; do
         7) disabled_msg "2.4 GHz (NRF24, red LED): needs custom firmware — see development-aioboard.md §9. Observation only even once built; 2.4 GHz jamming is illegal in most places." ;;
         8) menu_device ;;
         9) ui_launch_deck ;;                  # launch the Deck (or interim message)
+        I) menu_install ;;                    # install all apt/pip deps over Wi-Fi
         S) menu_settings ;;
         Q|"") break ;;
     esac
