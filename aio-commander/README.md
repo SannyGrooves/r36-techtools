@@ -26,6 +26,7 @@ These scripts implement the design docs in the project
 | `aio-ui.sh` | shared helpers: console/gptokeyb setup, authorised-use gate, Deck hand-off | P3 |
 | `captures.sh` | pull SPIFFS captures; offline crack (hcxtools → aircrack-ng) | P3/P6 |
 | `settings.sh` | edit `aio-commander.conf` (port, baud, detect mode); About | P6 |
+| `install-deps.sh` | **in-menu** "Install all packages/tools": apt+pip over the console Wi-Fi | P5 |
 | `aio-commander.conf` | device config (port, VID:PID, Deck command, timeouts) | P0 |
 | `install.sh` | install to `/opt/aio-commander` + the `/roms/ports` wrapper | P5 |
 
@@ -44,12 +45,32 @@ answering (launcher shows the 3-choice ambiguous dialog, §2.3), `1` = nothing.
 
 ```bash
 # 1. Free the OTG port (dArkOS): Wifi Toggle > "Disable Wi-Fi & Detect Usb Media"
-# 2. Add the serial tools:
-sudo apt install picocom python3-serial hcxtools aircrack-ng
-# 3. Install the app + Port entry:
+# 2. Install the app + Port entry:
 bash aio-commander/install.sh
-# 4. Restart EmulationStation, open Ports > "AIO Commander"
+# 3. Restart EmulationStation, open Ports > "AIO Commander"
 ```
+
+### Package dependencies (the "dependencies not installed" errors)
+
+Every radio tool drives the board through `aio-cmd.py`/`aio-probe.py`, which need
+**pyserial** — on a fresh dArkOS build that's missing, so *every* tool reports
+"pyserial is not installed". The capture/crack steps likewise need `hcxtools` and
+`aircrack-ng`. Install the whole set in one go:
+
+- **From the menu:** open **AIO Commander → "Install all packages / tools"**
+  (`install-deps.sh`). It re-enables the console Wi-Fi (this drops the board —
+  re-plug it afterwards), runs `apt`/`pip` for the full list, and shows a
+  pass/fail summary.
+- **By hand:**
+  ```bash
+  sudo apt install dialog python3-serial picocom usbutils \
+                   hcxtools aircrack-ng hashcat tshark
+  pip3 install --break-system-packages esptool
+  ```
+
+> Note: freeing the OTG port for the board turns the console Wi-Fi **off**, so the
+> in-menu installer turns it back on to download — which reclaims the USB bus and
+> disconnects the board until you re-plug it.
 
 Edit `/opt/aio-commander/aio-commander.conf` for your board's port, VID:PID,
 detection mode and the Deck launch command.
